@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间尺度认知器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #e0f7ff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .time-scale-container {
+            background: rgba(16, 36, 54, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 200, 255, 0.1);
+        }
+        
+        .time-scale-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .time-scale-header h2 {
+            font-size: 1.8rem;
+            color: #4facfe;
+        }
+        
+        .current-time-display {
+            background: rgba(0, 30, 60, 0.8);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            border: 2px solid #4facfe;
+            color: #00f2fe;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .slider-container {
+            margin: 40px 0 20px;
+        }
+        
+        .time-slider {
+            width: 100%;
+            height: 20px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, #0a1a2a, #1a3a5a, #2a5a8a);
+            border-radius: 10px;
+            outline: none;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+        }
+        
+        .time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #00f2fe;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.7);
+            border: 2px solid white;
+            transition: all 0.2s;
+        }
+        
+        .time-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.9);
+        }
+        
+        .time-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #a0d2ff;
+        }
+        
+        .phenomena-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .phenomenon-card {
+            background: rgba(20, 40, 60, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .phenomenon-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+        
+        .phenomenon-card.active {
+            border-color: #4facfe;
+            background: rgba(25, 55, 85, 0.8);
+            box-shadow: 0 0 25px rgba(79, 172, 254, 0.4);
+        }
+        
+        .phenomenon-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            height: 80px;
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0, 60, 120, 0.3);
+        }
+        
+        .phenomenon-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #4facfe;
+        }
+        
+        .time-range {
+            font-size: 1.1rem;
+            color: #00f2fe;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 5px 15px;
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 20px;
+        }
+        
+        .phenomenon-description {
+            font-size: 1rem;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+        
+        .explanation-container {
+            background: rgba(16, 36, 54, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 200, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .explanation-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #4facfe;
+        }
+        
+        .explanation-header i {
+            font-size: 1.8rem;
+            margin-right: 15px;
+        }
+        
+        .explanation-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .explanation-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #d0e7ff;
+        }
+        
+        .explanation-content p {
+            margin-bottom: 15px;
+        }
+        
+        .explanation-content ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .explanation-content li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            color: #00f2fe;
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            border-top: 1px solid rgba(100, 200, 255, 0.1);
+            color: #8bb8e8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .phenomena-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .time-scale-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .phenomenon-card {
+                padding: 20px;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> 时间尺度认知器</h1>
+            <p class="subtitle">探索电力系统中不同时间尺度下的物理现象 - 从微秒级的雷电波到秒级的发电机摇摆</p>
+        </header>
+        
+        <main class="main-content">
+            <section class="time-scale-container">
+                <div class="time-scale-header">
+                    <h2><i class="fas fa-sliders-h"></i> 时间尺度调节器</h2>
+                    <div class="current-time-display">
+                        <span id="current-time">1 微秒</span>
+                    </div>
+                </div>
+                
+                <p style="margin-bottom: 20px; font-size: 1.1rem; line-height: 1.6;">
+                    拖动滑块以探索不同时间尺度下电力系统中的物理现象。随着时间尺度的变化，下方会显示对应的主要物理过程。
+                </p>
+                
+                <div class="slider-container">
+                    <input type="range" min="0" max="7" value="0" step="0.1" class="time-slider" id="time-slider">
+                    <div class="time-labels">
+                        <span>1 微秒</span>
+                        <span>10 微秒</span>
+                        <span>100 微秒</span>
+                        <span>1 毫秒</span>
+                        <span>10 毫秒</span>
+                        <span>100 毫秒</span>
+                        <span>1 秒</span>
+                        <span>10 秒</span>
+                    </div>
+                </div>
+                
+                <div class="phenomena-container" id="phenomena-container">
+                    <!-- 现象卡片将通过JavaScript动态激活 -->
+                </div>
+            </section>
+            
+            <section class="explanation-container" id="explanation-container">
+                <!-- 解释内容将通过JavaScript动态加载 -->
+            </section>
+        </main>
+        
+        <footer>
+            <p>时间尺度认知器 | 电力系统物理现象可视化工具 | 设计用于教育目的</p>
+            <p>拖动滑块探索从1微秒到10秒时间尺度下的不同物理过程</p>
+        </footer>
+    </div>
+
+    <script>
+        // 现象数据
+        const phenomena = [
+            {
+                id: 0,
+                name: "雷电波",
+                timeRange: "1微秒 - 100微秒",
+                icon: "fas fa-bolt",
+                color: "#ff9966",
+                description: "快速上升的瞬态过电压，由雷击引起",
+                explanation: `
+                    <h3>雷电波物理解释</h3>
+                    <p><span class="highlight">雷电波</span>是由大气中雷击放电引起的快速瞬态电磁现象，在电力系统中表现为极快速的电压和电流变化。</p>
+                    <p><strong>主要特征：</strong></p>
+                    <ul>
+                        <li><span class="highlight">时间尺度</span>: 1微秒到100微秒</li>
+                        <li><span class="highlight">上升时间</span>: 通常为1.2微秒</li>
+                        <li><span class="highlight">衰减时间</span>: 50微秒</li>
+                        <li><span class="highlight">电压幅值</span>: 可达数百万伏</li>
+                        <li><span class="highlight">频率成分</span>: 高频成分丰富，可达MHz级别</li>
+                    </ul>
+                    <p><strong>物理机制：</strong></p>
+                    <p>雷电波是云与地之间或云与云之间放电产生的电磁脉冲，通过传导、感应和辐射等方式耦合到电力系统中，形成陡峭的过电压波。这种快速变化的电磁场会在电力线路和设备上感应出高幅值的浪涌电压和电流。</p>
+                    <p><strong>影响与防护：</strong></p>
+                    <p>雷电波可能导致绝缘击穿、设备损坏、系统故障。防护措施包括安装避雷器、接地系统、屏蔽和浪涌保护装置等。</p>
+                `
+            },
+            {
+                id: 1,
+                name: "操作过电压",
+                timeRange: "100微秒 - 10毫秒",
+                icon: "fas fa-chart-line",
+                color: "#66ff99",
+                description: "开关操作或故障引起的瞬态过电压",
+                explanation: `
+                    <h3>操作过电压物理解释</h3>
+                    <p><span class="highlight">操作过电压</span>是由电力系统中的开关操作、故障或负载突变引起的瞬态电压升高现象。</p>
+                    <p><strong>主要特征：</strong></p>
+                    <ul>
+                        <li><span class="highlight">时间尺度</span>: 100微秒到10毫秒</li>
+                        <li><span class="highlight">电压幅值</span>: 通常为2-4倍系统额定电压</li>
+                        <li><span class="highlight">频率范围</span>: 数百Hz到数十kHz</li>
+                        <li><span class="highlight">持续时间</span>: 数毫秒到数十毫秒</li>
+                        <li><span class="highlight">主要来源</span>: 断路器操作、故障发生/清除、电容投切</li>
+                    </ul>
+                    <p><strong>物理机制：</strong></p>
+                    <p>当电力系统状态突然改变时，系统中的电感和电容元件会交换能量，产生振荡过程。这种电磁暂态过程会导致电压显著升高，特别是在空载线路合闸、断路器开断感性负载等操作时。</p>
+                    <p><strong>常见类型：</strong></p>
+                    <p>1. 合闸过电压 - 空载线路合闸时产生<br>
+                    2. 分闸过电压 - 开断感性负载时产生<br>
+                    3. 故障过电压 - 系统故障发生时产生<br>
+                    4. 谐振过电压 - 系统参数匹配产生谐振</p>
+                `
+            },
+            {
+                id: 2,
+                name: "短路电流",
+                timeRange: "10毫秒 - 1秒",
+                icon: "fas fa-traffic-light",
+                color: "#ff6666",
+                description: "系统故障时产生的大电流瞬态过程",
+                explanation: `
+                    <h3>短路电流物理解释</h3>
+                    <p><span class="highlight">短路电流</span>是电力系统中发生相间短路或接地故障时产生的大电流瞬态过程，对系统稳定性和设备安全构成严重威胁。</p>
+                    <p><strong>主要特征：</strong></p>
+                    <ul>
+                        <li><span class="highlight">时间尺度</span>: 10毫秒到1秒</li>
+                        <li><span class="highlight">电流幅值</span>: 可达正常电流的10-50倍</li>
+                        <li><span class="highlight">持续时间</span>: 数十毫秒到数百毫秒</li>
+                        <li><span class="highlight">主要成分</span>: 交流周期分量和直流衰减分量</li>
+                        <li><span class="highlight">衰减时间常数</span>: 取决于系统X/R比值</li>
+                    </ul>
+                    <p><strong>物理机制：</strong></p>
+                    <p>短路瞬间，系统阻抗突然减小，根据欧姆定律，电流急剧增大。由于系统存在电感，电流不能突变，会产生包含交流周期分量和直流衰减分量的短路电流。直流分量随时间按指数衰减，衰减速度取决于系统的时间常数。</p>
+                    <p><strong>暂态过程三个阶段：</strong></p>
+                    <p>1. <span class="highlight">次暂态阶段</span> (最初10-20ms): 发电机次暂态电抗起作用<br>
+                    2. <span class="highlight">暂态阶段</span> (20-500ms): 发电机暂态电抗起作用<br>
+                    3. <span class="highlight">稳态阶段</span> (500ms后): 发电机同步电抗起作用</p>
+                `
+            },
+            {
+                id: 3,
+                name: "发电机摇摆",
+                timeRange: "0.5秒 - 10秒",
+                icon: "fas fa-cogs",
+                color: "#9966ff",
+                description: "发电机转子角度摆动的机电暂态过程",
+                explanation: `
+                    <h3>发电机摇摆物理解释</h3>
+                    <p><span class="highlight">发电机摇摆</span>是电力系统受到大扰动后，发电机转子之间相对角度发生摆动的机电暂态过程，关系到系统稳定运行。</p>
+                    <p><strong>主要特征：</strong></p>
+                    <ul>
+                        <li><span class="highlight">时间尺度</span>: 0.5秒到10秒</li>
+                        <li><span class="highlight">振荡频率</span>: 0.1-2 Hz (低频振荡)</li>
+                        <li><span class="highlight">影响因素</span>: 发电机惯性、系统阻尼、网络结构</li>
+                        <li><span class="highlight">稳定类型</span>: 暂态稳定、动态稳定、小干扰稳定</li>
+                        <li><span class="highlight">研究重点</span>: 转子角度稳定性</li>
+                    </ul>
+                    <p><strong>物理机制：</strong></p>
+                    <p>当电力系统发生故障或大扰动时，发电机的机械功率和电磁功率平衡被破坏，导致转子加速或减速，转子之间产生相对摇摆。这个过程可以用摇摆方程描述：</p>
+                    <p>M·d²δ/dt² = P<sub>m</sub> - P<sub>e</sub> - D·dδ/dt</p>
+                    <p>其中M为惯性常数，δ为转子角度，P<sub>m</sub>为机械功率，P<sub>e</sub>为电磁功率，D为阻尼系数。</p>
+                    <p><strong>稳定性判断：</strong></p>
+                    <p>1. <span class="highlight">第一摆稳定</span>: 故障后第一个振荡周期不失步<br>
+                    2. <span class="highlight">后续摆稳定</span>: 多摆振荡后仍能保持同步<br>
+                    3. <span class="highlight">不稳定</span>: 转子角度不断增大导致失步</p>
+                `
+            }
+        ];
+
+        // 时间范围映射
+        const timeRanges = [
+            { min: 0, max: 2, phenomenonId: 0 },      // 雷电波: 1μs - 100μs
+            { min: 2, max: 4, phenomenonId: 1 },      // 操作过电压: 100μs - 10ms
+            { min: 4, max: 6, phenomenonId: 2 },      // 短路电流: 10ms - 1s
+            { min: 6, max: 7, phenomenonId: 3 }       // 发电机摇摆: 0.5s - 10s
+        ];
+
+        // 时间显示映射
+        const timeDisplay = [
+            { value: 0, label: "1 微秒" },
+            { value: 1, label: "10 微秒" },
+            { value: 2, label: "100 微秒" },
+            { value: 3, label: "1 毫秒" },
+            { value: 4, label: "10 毫秒" },
+            { value: 5, label: "100 毫秒" },
+            { value: 6, label: "1 秒" },
+            { value: 7, label: "10 秒" }
+        ];
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            const slider = document.getElementById('time-slider');
+            const currentTimeDisplay = document.getElementById('current-time');
+            const phenomenaContainer = document.getElementById('phenomena-container');
+            const explanationContainer = document.getElementById('explanation-container');
+            
+            // 生成现象卡片
+            phenomena.forEach(phenomenon => {
+                const card = document.createElement('div');
+                card.className = 'phenomenon-card';
+                card.dataset.id = phenomenon.id;
+                
+                card.innerHTML = `
+                    <div class="phenomenon-icon" style="color: ${phenomenon.color};">
+                        <i class="${phenomenon.icon}"></i>
+                    </div>
+                    <h3 class="phenomenon-title">${phenomenon.name}</h3>
+                    <div class="time-range">${phenomenon.timeRange}</div>
+                    <p class="phenomenon-description">${phenomenon.description}</p>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', () => {
+                    showExplanation(phenomenon);
+                    activateCard(phenomenon.id);
+                });
+                
+                phenomenaContainer.appendChild(card);
+            });
+            
+            // 显示第一个现象的解释
+            showExplanation(phenomena[0]);
+            activateCard(0);
+            
+            // 滑块变化事件
+            slider.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                
+                // 更新当前时间显示
+                const timeIndex = Math.round(value);
+                currentTimeDisplay.textContent = timeDisplay[timeIndex].label;
+                
+                // 确定当前时间对应的现象
+                let activePhenomenonId = 0;
+                for (const range of timeRanges) {
+                    if (value >= range.min && value <= range.max) {
+                        activePhenomenonId = range.phenomenonId;
+                        break;
+                    }
+                }
+                
+                // 激活对应的现象卡片
+                activateCard(activePhenomenonId);
+                
+                // 显示对应现象的解释
+                showExplanation(phenomena[activePhenomenonId]);
+            });
+            
+            // 激活卡片函数
+            function activateCard(id) {
+                // 移除所有卡片的激活状态
+                document.querySelectorAll('.phenomenon-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                
+                // 添加激活状态到对应卡片
+                const targetCard = document.querySelector(`.phenomenon-card[data-id="${id}"]`);
+                if (targetCard) {
+                    targetCard.classList.add('active');
+                }
+            }
+            
+            // 显示解释函数
+            function showExplanation(phenomenon) {
+                explanationContainer.innerHTML = `
+                    <div class="explanation-header">
+                        <i class="${phenomenon.icon}" style="color: ${phenomenon.color};"></i>
+                        <h2>${phenomenon.name} - 详细解释</h2>
+                    </div>
+                    <div class="explanation-content">
+                        ${phenomenon.explanation}
+                    </div>
+                `;
+            }
+            
+            // 添加一些交互效果
+            const cards = document.querySelectorAll('.phenomenon-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateY(-5px)';
+                        this.style.boxShadow = '0 10px 20px rgba(0, 0, 0, 0.3)';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 添加一些视觉效果
+        window.addEventListener('load', function() {
+            // 初始激活第一个卡片的脉冲效果
+            const firstCard = document.querySelector('.phenomenon-card');
+            if (firstCard) {
+                firstCard.classList.add('pulse');
+                
+                // 2秒后移除脉冲效果
+                setTimeout(() => {
+                    firstCard.classList.remove('pulse');
+                }, 4000);
+            }
+            
+            // 为当前时间显示添加微妙动画
+            const timeDisplay = document.getElementById('current-time');
+            setInterval(() => {
+                timeDisplay.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    timeDisplay.style.transform = 'scale(1)';
+                }, 300);
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
